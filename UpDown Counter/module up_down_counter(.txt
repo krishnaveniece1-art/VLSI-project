@@ -1,0 +1,86 @@
+module up_down_counter(
+    input clk,
+    input reset,
+    input enable,
+    input mode,
+    output reg [3:0] count
+);
+
+always @(posedge clk or posedge reset)
+begin
+    if (reset)
+        count <= 4'b0000;
+
+    else if (enable)
+    begin
+        if (mode == 1'b1)
+            count <= count + 1'b1;  
+        else
+            count <= count - 1'b1;  
+    end
+end
+
+endmodule
+
+TEST BENCH
+
+module tb_up_down_counter;
+
+reg clk;
+reg reset;
+reg enable;
+reg mode;
+
+wire [3:0] count;
+
+up_down_counter uut(
+    .clk(clk),
+    .reset(reset),
+    .enable(enable),
+    .mode(mode),
+    .count(count)
+);
+
+always #5 clk = ~clk;
+
+initial begin
+
+    $dumpfile("up_down_counter.vcd");
+    $dumpvars(0, tb_up_down_counter);
+
+    clk = 0;
+    reset = 1;
+    enable = 0;
+    mode = 1;
+
+    #10 reset = 0;
+
+    enable = 1;
+    mode = 1;
+
+    repeat (8) begin
+        @(posedge clk);
+        #1;
+        $display("UP count = %d", count);
+    end
+
+    mode = 0;
+
+    repeat (8) begin
+        @(posedge clk);
+        #1;
+        $display("DOWN count = %d", count);
+    end
+
+    enable = 0;
+
+    repeat (3) begin
+        @(posedge clk);
+        #1;
+        $display("ENABLE OFF count = %d", count);
+    end
+
+    $finish;
+end
+
+endmodule
